@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>小满评语 · 学生评语助手</title>
+    <meta name="description" content="小满评语：为学生评语设计的学生评语助手。点词记录孩子的闪光点，自动生成可改评语，支持自定义词库、全班导出与黑夜模式；数据只保存在本机。" />
+    <meta name="theme-color" content="#F6F1E8" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="小满评语" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script>
+      // 在首屏样式应用前恢复主题，避免黑夜模式刷新时闪一下白底。
+      (function () {
+        try {
+          var raw = localStorage.getItem('xiaoman-review:v1');
+          if (raw) {
+            var saved = JSON.parse(raw);
+            if (saved && saved.settings && saved.settings.theme === 'dark') {
+              document.documentElement.dataset.theme = 'dark';
+            }
+          }
+        } catch (error) {}
+      })();
+    </script>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+    <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M3.5 10.8 12 3.6l8.5 7.2" />
+        <path d="M5.6 9.4v9.2a1.8 1.8 0 0 0 1.8 1.8h9.2a1.8 1.8 0 0 0 1.8-1.8V9.4" />
+        <path d="M9.7 20.4v-5.2a1 1 0 0 1 1-1h2.6a1 1 0 0 1 1 1v5.2" />
+      </symbol>
+      <symbol id="i-history" viewBox="0 0 24 24">
+        <path d="M4.3 7.4A8.5 8.5 0 1 1 3.8 14" />
+        <path d="M4.2 3.8v3.7h3.7" />
+        <path d="M12 7.8v4.6l3 1.8" />
+      </symbol>
+      <symbol id="i-batch" viewBox="0 0 24 24">
+        <circle cx="9.1" cy="8.4" r="3.1" />
+        <path d="M3.7 19.3c.4-3.1 2.4-4.9 5.4-4.9s5 1.8 5.4 4.9" />
+        <path d="M16.2 6.2a2.8 2.8 0 0 1 0 5.5" />
+        <path d="M17.1 14.4c2 .5 3.2 2.1 3.5 4.8" />
+        <path d="m14.4 18.4 1.2 1.2 2.1-2.4" />
+      </symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <path d="M4 7h9.5" />
+        <path d="M18 7h2" />
+        <circle cx="15.8" cy="7" r="2.1" />
+        <path d="M4 17h2" />
+        <path d="M10.5 17H20" />
+        <circle cx="8.3" cy="17" r="2.1" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.8" cy="10.8" r="6.4" />
+        <path d="m15.7 15.7 4.5 4.5" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24">
+        <path d="m9 5.5 6.5 6.5L9 18.5" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24">
+        <path d="M15 5.5 8.5 12 15 18.5" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24">
+        <path d="m5.5 9 6.5 6.5L18.5 9" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.6 4.6L19.2 6.9" />
+      </symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24">
+        <path d="M7 5v14M4 8l3-3 3 3" />
+        <path d="M17 19V5M14 16l3 3 3-3" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8.5" y="8.5" width="11" height="11" rx="2.5" />
+        <path d="M15.5 8.5V6.8a2.3 2.3 0 0 0-2.3-2.3H6.8a2.3 2.3 0 0 0-2.3 2.3v6.4a2.3 2.3 0 0 0 2.3 2.3h1.7" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M19.5 8.4V4.2m0 0h-4.2m4.2 0-2.7 2.7a7.6 7.6 0 0 0-12.5 4.4" />
+        <path d="M4.5 15.6v4.2m0 0h4.2m-4.2 0 2.7-2.7a7.6 7.6 0 0 0 12.5-4.4" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="M4 20h4.2L19 9.2 14.8 5 4 15.8V20Z" />
+        <path d="m13.2 6.6 4.2 4.2" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4.5 7h15" />
+        <path d="M9.3 7V5.4a1.4 1.4 0 0 1 1.4-1.4h2.6a1.4 1.4 0 0 1 1.4 1.4V7" />
+        <path d="m6.4 7 .8 11.2a2 2 0 0 0 2 1.8h5.6a2 2 0 0 0 2-1.8L17.6 7" />
+        <path d="M10.2 11v5M13.8 11v5" />
+      </symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24">
+        <path d="M11 3.5c.5 4.2 2.3 6 6.5 6.5-4.2.5-6 2.3-6.5 6.5-.5-4.2-2.3-6-6.5-6.5 4.2-.5 6-2.3 6.5-6.5Z" />
+        <path d="M18.2 14.6c.2 1.8 1 2.6 2.8 2.8-1.8.2-2.6 1-2.8 2.8-.2-1.8-1-2.6-2.8-2.8 1.8-.2 2.6-1 2.8-2.8Z" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 4.3 21 19.7H3L12 4.3Z" />
+        <path d="M12 9.4v4.7" />
+        <circle cx="12" cy="16.8" r=".8" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.8" />
+        <path d="M12 11v5" />
+        <circle cx="12" cy="7.9" r=".9" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <path d="M3.5 5.5c2.8-.7 5.6-.2 8.5 1.4v12c-2.9-1.6-5.7-2.1-8.5-1.4v-12Z" />
+        <path d="M20.5 5.5c-2.8-.7-5.6-.2-8.5 1.4v12c2.9-1.6 5.7-2.1 8.5-1.4v-12Z" />
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path d="M12 20.2S4.2 15.5 4.2 9.7A4 4 0 0 1 12 7.5a4 4 0 0 1 7.8 2.2c0 5.8-7.8 10.5-7.8 10.5Z" />
+      </symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24">
+        <path d="M6 21V4.2" />
+        <path d="M6 4.8c4.3-2.1 7.7 2 12.4-.2v8.3c-4.7 2.2-8.1-1.9-12.4.2" />
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8L12 3.5Z" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4.2" />
+        <path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5" />
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24">
+        <path d="M6.2 9.8a5.8 5.8 0 0 1 11.6 0c0 4.2 1.8 5.6 1.8 5.6H4.4s1.8-1.4 1.8-5.6Z" />
+        <path d="M9.8 18.6a2.4 2.4 0 0 0 4.4 0" />
+      </symbol>
+      <symbol id="i-note" viewBox="0 0 24 24">
+        <path d="M6 3.5h8.7L19 7.8v11.4a1.3 1.3 0 0 1-1.3 1.3H6a1.3 1.3 0 0 1-1.3-1.3V4.8A1.3 1.3 0 0 1 6 3.5Z" />
+        <path d="M14.5 3.8v4.3H19" />
+        <path d="M8.3 12h7.4M8.3 15.5h5.2" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3.8v10.7M8 10.7l4 4 4-4" />
+        <path d="M4.5 16.5v2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2" />
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 14.5V3.8M8 7.8l4-4 4 4" />
+        <path d="M4.5 16.5v2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2" />
+      </symbol>
+      <symbol id="i-share" viewBox="0 0 24 24">
+        <path d="M12 14.5V3.8M8 7.8l4-4 4 4" />
+        <path d="M7 10.5H5.6a1.7 1.7 0 0 0-1.7 1.7v6.5a1.7 1.7 0 0 0 1.7 1.7h12.8a1.7 1.7 0 0 0 1.7-1.7v-6.5a1.7 1.7 0 0 0-1.7-1.7H17" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3.5c2.2 1.7 4.8 2.5 7.5 2.5 0 7.1-2.3 12-7.5 14.5C6.8 18 4.5 13.1 4.5 6c2.7 0 5.3-.8 7.5-2.5Z" />
+        <path d="m8.8 11.6 2.2 2.2 4.3-4.7" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <circle cx="9.1" cy="8.4" r="3.1" />
+        <path d="M3.7 19.3c.4-3.1 2.4-4.9 5.4-4.9s5 1.8 5.4 4.9" />
+        <path d="M16.2 6.2a2.8 2.8 0 0 1 0 5.5" />
+        <path d="M17.1 14.4c2 .5 3.2 2.1 3.5 4.8" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20.1 14.4A8.5 8.5 0 0 1 9.6 3.9a8.5 8.5 0 1 0 10.5 10.5Z" />
+      </symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24">
+        <path d="M3.8 6.9a2 2 0 0 1 2-2h6.1l7.3 7.3a2 2 0 0 1 0 2.8l-5.6 5.6a2 2 0 0 1-2.8 0l-7-7V6.9Z" />
+        <circle cx="8.2" cy="9.2" r="1.2" />
+      </symbol>
+      <symbol id="i-message-heart" viewBox="0 0 32 32">
+        <path d="M7.5 8.3h17a4.2 4.2 0 0 1 4.2 4.2v6.2a4.2 4.2 0 0 1-4.2 4.2h-6.6L12.4 27v-4.1H7.5a4.2 4.2 0 0 1-4.2-4.2v-6.2a4.2 4.2 0 0 1 4.2-4.2Z" />
+        <path d="M16 19.8s-4.3-2.7-4.3-5.6A2.45 2.45 0 0 1 16 12.6a2.45 2.45 0 0 1 4.3 1.6c0 2.9-4.3 5.6-4.3 5.6Z" fill="currentColor" stroke="none" />
+      </symbol>
+    </svg>
+
+    <div id="app" class="app-shell" data-motion="in">
+      <div class="boot-splash">
+        <span class="brand-mark brand-mark--large">
+          <svg class="icon icon--logo" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-message-heart"></use></svg>
+        </span>
+        <strong>小满评语</strong>
+        <span>正在准备孩子们的成长小书…</span>
+      </div>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+    <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle"></dialog>
+    <input id="backupFile" type="file" accept=".json,application/json" hidden />
+    <noscript>
+      <div class="noscript">小满评语需要启用 JavaScript 才能使用。请在浏览器设置中允许 JavaScript 后刷新页面。</div>
+    </noscript>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
